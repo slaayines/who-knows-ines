@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>INES LEGEND CHALLENGE 👑</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  color:white;
+  text-align:center;
+  background: radial-gradient(circle at top,#1a1a2e,#0f0f1a);
+  overflow:hidden;
+}
+
+/* نجوم متحركة */
+.stars{
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:transparent;
+  overflow:hidden;
+}
+
+.star{
+  position:absolute;
+  width:2px;
+  height:2px;
+  background:white;
+  animation:fall linear infinite;
+}
+
+@keyframes fall{
+  from{transform:translateY(-100px);}
+  to{transform:translateY(100vh);}
+}
+
+.card{
+  position:relative;
+  width:90%;
+  max-width:650px;
+  margin:auto;
+  margin-top:70px;
+  background:rgba(255,255,255,0.08);
+  padding:25px;
+  border-radius:25px;
+  backdrop-filter:blur(12px);
+  box-shadow:0 0 30px #ff4fd8;
+}
+
+button{
+  padding:12px 18px;
+  border:none;
+  border-radius:15px;
+  cursor:pointer;
+  font-weight:bold;
+  margin:10px;
+  transition:0.2s;
+}
+
+button:hover{
+  transform:scale(1.08);
+}
+
+.choice{
+  display:block;
+  width:100%;
+  background:#ff4fd8;
+  color:white;
+}
+
+#game{display:none;}
+
+#timer{
+  color:#00ffe0;
+  font-size:20px;
+}
+
+#level{
+  color:#ffd166;
+}
+
+#score{
+  font-size:22px;
+}
+
+.glow{
+  text-shadow:0 0 10px #ff4fd8;
+}
+
+.flash{
+  animation:flash 0.3s;
+}
+
+@keyframes flash{
+  0%{background:white;}
+  100%{background:transparent;}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="stars" id="stars"></div>
+
+<h1 class="glow">👑 INES LEGEND CHALLENGE 👑</h1>
+
+<div class="card" id="login">
+  <h3>🔥 تحدي العائلة والأصدقاء 🔥</h3>
+  <input id="name" placeholder="اسم اللاعب">
+  <br><br>
+  <button onclick="start()">ابدأ التحدي</button>
+</div>
+
+<div class="card" id="game">
+
+  <div id="level">Level 1 ⭐</div>
+  <div id="timer">⏱ 10</div>
+  <div id="score">🏆 0</div>
+
+  <h2 id="question">---</h2>
+
+  <button class="choice" onclick="answer(0)"></button>
+  <button class="choice" onclick="answer(1)"></button>
+  <button class="choice" onclick="answer(2)"></button>
+
+</div>
+
+<!-- موسيقى -->
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_7b7a0f5f3b.mp3">
+</audio>
+
+<script>
+
+let player="";
+let score=0;
+let time=10;
+let level=1;
+let index=0;
+
+let questions=[
+{
+q:"شنو اللون المفضل تاع إيناس؟",
+a:["وردي 🎀","أزرق 💙","أسود 🖤"],
+c:0
+},
+{
+q:"أكثر حاجة تحبها إيناس؟",
+a:["السباحة 🏊","الرسم 🎨","النوم 😴"],
+c:0
+},
+{
+q:"أيناس تحب أكثر:",
+a:["الهدوء 🌙","الخروج 🎉","العمل 💻"],
+c:0
+},
+{
+q:"أكلتها المفضلة؟",
+a:["سباغيتي 🍝","بيتزا 🍕","شوربة 🍲"],
+c:0
+}
+];
+
+function start(){
+  player=document.getElementById("name").value;
+  if(!player){alert("دخل اسمك");return;}
+
+  document.getElementById("login").style.display="none";
+  document.getElementById("game").style.display="block";
+
+  document.getElementById("music").play();
+
+  loadQ();
+  timer();
+}
+
+function loadQ(){
+  let q=questions[index];
+
+  document.getElementById("question").innerText=q.q;
+
+  document.querySelectorAll(".choice")[0].innerText=q.a[0];
+  document.querySelectorAll(".choice")[1].innerText=q.a[1];
+  document.querySelectorAll(".choice")[2].innerText=q.a[2];
+
+  document.getElementById("level").innerText="Level "+level+" ⭐";
+}
+
+function answer(i){
+  if(i===questions[index].c){
+    score+=10;
+    flash();
+  }else{
+    score-=5;
+  }
+
+  document.getElementById("score").innerText="🏆 "+score;
+
+  index++;
+
+  if(index>=questions.length){
+    index=0;
+    level++;
+    time=10-Math.min(level,7);
+  }
+
+  loadQ();
+}
+
+function timer(){
+  setInterval(()=>{
+    time--;
+    document.getElementById("timer").innerText="⏱ "+time;
+
+    if(time<=0){
+      alert("🔥 انتهى التحدي! نتيجتك: "+score);
+      location.reload();
+    }
+  },1000);
+}
+
+function flash(){
+  document.body.classList.add("flash");
+  setTimeout(()=>document.body.classList.remove("flash"),200);
+}
+
+/* نجوم */
+for(let i=0;i<60;i++){
+  let s=document.createElement("div");
+  s.className="star";
+  s.style.left=Math.random()*100+"%";
+  s.style.animationDuration=(2+Math.random()*3)+"s";
+  document.getElementById("stars").appendChild(s);
+}
+
+</script>
+
+</body>
+</html>
